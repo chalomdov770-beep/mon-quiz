@@ -1,274 +1,262 @@
-{\rtf1\ansi\ansicpg1252\cocoartf2907
-\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fswiss\fcharset0 Helvetica;}
-{\colortbl;\red255\green255\blue255;}
-{\*\expandedcolortbl;;}
-\paperw11900\paperh16840\margl1440\margr1440\vieww44600\viewh25200\viewkind0
-\pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\pardirnatural\partightenfactor0
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mon Quiz</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        .quiz-container {
+            background: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            max-width: 600px;
+            width: 100%;
+        }
+        h1 {
+            margin-top: 0;
+            font-size: 1.5rem;
+            text-align: center;
+            color: #2c3e50;
+        }
+        .progress {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        .question {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        button.option-btn {
+            background: #ecf0f1;
+            border: 2px solid transparent;
+            border-radius: 8px;
+            padding: 12px 16px;
+            font-size: 1rem;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        button.option-btn:hover:not(:disabled) {
+            background: #dce4e7;
+        }
+        button.option-btn.correct {
+            background: #d4edda;
+            border-color: #28a745;
+            color: #155724;
+        }
+        button.option-btn.wrong {
+            background: #f8d7da;
+            border-color: #dc3545;
+            color: #721c24;
+        }
+        button.option-btn:disabled {
+            cursor: default;
+        }
+        .next-btn, .restart-btn {
+            margin-top: 20px;
+            width: 100%;
+            padding: 12px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: none;
+        }
+        .next-btn:hover, .restart-btn:hover {
+            background: #2980b9;
+        }
+        .result {
+            text-align: center;
+            font-size: 1.2rem;
+        }
+        .loading, .error {
+            text-align: center;
+            color: #555;
+        }
+    </style>
+</head>
+<body>
 
-\f0\fs24 \cf0 <!DOCTYPE html>\
-<html lang="fr">\
-<head>\
-    <meta charset="UTF-8">\
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">\
-    <title>Mon Quiz</title>\
-    <style>\
-        body \{\
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;\
-            background-color: #f4f7f6;\
-            color: #333;\
-            display: flex;\
-            justify-content: center;\
-            align-items: center;\
-            min-height: 100vh;\
-            margin: 0;\
-            padding: 20px;\
-        \}\
-        .quiz-container \{\
-            background: #fff;\
-            padding: 30px;\
-            border-radius: 12px;\
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);\
-            max-width: 600px;\
-            width: 100%;\
-        \}\
-        h1 \{\
-            margin-top: 0;\
-            font-size: 1.5rem;\
-            text-align: center;\
-            color: #2c3e50;\
-        \}\
-        .progress \{\
-            font-size: 0.9rem;\
-            color: #7f8c8d;\
-            margin-bottom: 15px;\
-            text-align: center;\
-        \}\
-        .question \{\
-            font-size: 1.2rem;\
-            font-weight: 600;\
-            margin-bottom: 20px;\
-        \}\
-        .options \{\
-            display: flex;\
-            flex-direction: column;\
-            gap: 10px;\
-        \}\
-        button.option-btn \{\
-            background: #ecf0f1;\
-            border: 2px solid transparent;\
-            border-radius: 8px;\
-            padding: 12px 16px;\
-            font-size: 1rem;\
-            text-align: left;\
-            cursor: pointer;\
-            transition: all 0.2s;\
-        \}\
-        button.option-btn:hover:not(:disabled) \{\
-            background: #dce4e7;\
-        \}\
-        button.option-btn.correct \{\
-            background: #d4edda;\
-            border-color: #28a745;\
-            color: #155724;\
-        \}\
-        button.option-btn.wrong \{\
-            background: #f8d7da;\
-            border-color: #dc3545;\
-            color: #721c24;\
-        \}\
-        button.option-btn:disabled \{\
-            cursor: default;\
-        \}\
-        .next-btn, .restart-btn \{\
-            margin-top: 20px;\
-            width: 100%;\
-            padding: 12px;\
-            background: #3498db;\
-            color: white;\
-            border: none;\
-            border-radius: 8px;\
-            font-size: 1rem;\
-            font-weight: bold;\
-            cursor: pointer;\
-            display: none;\
-        \}\
-        .next-btn:hover, .restart-btn:hover \{\
-            background: #2980b9;\
-        \}\
-        .result \{\
-            text-align: center;\
-            font-size: 1.2rem;\
-        \}\
-        .loading, .error \{\
-            text-align: center;\
-            color: #555;\
-        \}\
-    </style>\
-</head>\
-<body>\
-\
-<div class="quiz-container">\
-    <h1>Quiz</h1>\
-    <div id="quiz-content">\
-        <p class="loading">Chargement des questions...</p>\
-    </div>\
-</div>\
-\
-<script>\
-    const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRbSSL5xMxBuaVwId8E1RHvFUbZwYv2ds1TLfRVvEZCYwp-0lKPwX15W9_CZsBxWPUz5WceMO8HqMAb/pub?output=csv";\
-\
-    let questions = [];\
-    let currentQuestionIndex = 0;\
-    let score = 0;\
-\
-    // Fonction pour d\'e9couper correctement une ligne CSV (m\'eame avec des virgules entre guillemets)\
-    function parseCSVLine(text) \{\
-        const result = [];\
-        let cell = '';\
-        let inQuotes = false;\
-        for (let i = 0; i < text.length; i++) \{\
-            const char = text[i];\
-            if (char === '"') \{\
-                inQuotes = !inQuotes;\
-            \} else if (char === ',' && !inQuotes) \{\
-                result.push(cell.trim());\
-                cell = '';\
-            \} else \{\
-                cell += char;\
-            \}\
-        \}\
-        result.push(cell.trim());\
-        return result;\
-    \}\
-\
-    async function loadQuiz() \{\
-        const container = document.getElementById('quiz-content');\
-        try \{\
-            const response = await fetch(CSV_URL);\
-            if (!response.ok) throw new Error("Impossible de charger le fichier CSV.");\
-            const csvText = await response.text();\
-\
-            const lines = csvText.split(/\\r?\\n/).filter(line => line.trim() !== '');\
-            if (lines.length < 2) \{\
-                container.innerHTML = '<p class="error">Aucune question trouv\'e9e dans le tableau.</p>';\
-                return;\
-            \}\
-\
-            // On ignore la ligne 0 (en-t\'eates) et on lit \'e0 partir de la ligne 1\
-            for (let i = 1; i < lines.length; i++) \{\
-                const cols = parseCSVLine(lines[i]);\
-                if (cols.length >= 3) \{\
-                    const questionText = cols[0];\
-                    const correctAnswerRaw = cols[cols.length - 1];\
-                    const options = cols.slice(1, cols.length - 1).filter(opt => opt !== '');\
-\
-                    questions.push(\{\
-                        question: questionText,\
-                        options: options,\
-                        answer: correctAnswerRaw\
-                    \});\
-                \}\
-            \}\
-\
-            if (questions.length === 0) \{\
-                container.innerHTML = '<p class="error">Format du tableau non reconnu.</p>';\
-                return;\
-            \}\
-\
-            showQuestion();\
-        \} catch (err) \{\
-            container.innerHTML = `<p class="error">Erreur : $\{err.message\}</p>`;\
-        \}\
-    \}\
-\
-    function showQuestion() \{\
-        const container = document.getElementById('quiz-content');\
-        const q = questions[currentQuestionIndex];\
-\
-        let optionsHTML = '';\
-        q.options.forEach((opt, index) => \{\
-            optionsHTML += `<button class="option-btn" onclick="selectAnswer($\{index\})">$\{opt\}</button>`;\
-        \});\
-\
-        container.innerHTML = `\
-            <div class="progress">Question $\{currentQuestionIndex + 1\} sur $\{questions.length\}</div>\
-            <div class="question">$\{q.question\}</div>\
-            <div class="options">$\{optionsHTML\}</div>\
-            <button id="next-btn" class="next-btn" onclick="nextQuestion()">Question suivante</button>\
-        `;\
-    \}\
-\
-    function isCorrectOption(selectedIndex, selectedText, answerRaw) \{\
-        const cleanAnswer = answerRaw.trim().toLowerCase();\
-        const cleanSelected = selectedText.trim().toLowerCase();\
-\
-        // Cas 1 : La colonne r\'e9ponse contient le texte exact de la bonne r\'e9ponse\
-        if (cleanSelected === cleanAnswer) return true;\
-\
-        // Cas 2 : La colonne r\'e9ponse contient une lettre (A, B, C, D...)\
-        const letters = ['a', 'b', 'c', 'd', 'e', 'f'];\
-        if (letters[selectedIndex] === cleanAnswer) return true;\
-\
-        // Cas 3 : La colonne r\'e9ponse contient un num\'e9ro (1, 2, 3, 4...)\
-        if (String(selectedIndex + 1) === cleanAnswer) return true;\
-\
-        return false;\
-    \}\
-\
-    function selectAnswer(selectedIndex) \{\
-        const q = questions[currentQuestionIndex];\
-        const buttons = document.querySelectorAll('.option-btn');\
-        const selectedText = q.options[selectedIndex];\
-        const correct = isCorrectOption(selectedIndex, selectedText, q.answer);\
-\
-        if (correct) \{\
-            score++;\
-        \}\
-\
-        buttons.forEach((btn, idx) => \{\
-            btn.disabled = true;\
-            if (isCorrectOption(idx, q.options[idx], q.answer)) \{\
-                btn.classList.add('correct');\
-            \} else if (idx === selectedIndex && !correct) \{\
-                btn.classList.add('wrong');\
-            \}\
-        \});\
-\
-        const nextBtn = document.getElementById('next-btn');\
-        nextBtn.style.display = 'block';\
-        if (currentQuestionIndex === questions.length - 1) \{\
-            nextBtn.textContent = 'Voir mon score';\
-        \}\
-    \}\
-\
-    function nextQuestion() \{\
-        currentQuestionIndex++;\
-        if (currentQuestionIndex < questions.length) \{\
-            showQuestion();\
-        \} else \{\
-            showResults();\
-        \}\
-    \}\
-\
-    function showResults() \{\
-        const container = document.getElementById('quiz-content');\
-        container.innerHTML = `\
-            <div class="result">\
-                <h2>Quiz termin\'e9 !</h2>\
-                <p>Ton score : <strong>$\{score\} / $\{questions.length\}</strong></p>\
-                <button class="restart-btn" style="display:block;" onclick="restartQuiz()">Recommencer</button>\
-            </div>\
-        `;\
-    \}\
-\
-    function restartQuiz() \{\
-        currentQuestionIndex = 0;\
-        score = 0;\
-        showQuestion();\
-    \}\
-\
-    loadQuiz();\
-</script>\
-\
-</body>\
-</html>}
+<div class="quiz-container">
+    <h1>Quiz</h1>
+    <div id="quiz-content">
+        <p class="loading">Chargement des questions...</p>
+    </div>
+</div>
+
+<script>
+    const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRbSSL5xMxBuaVwId8E1RHvFUbZwYv2ds1TLfRVvEZCYwp-0lKPwX15W9_CZsBxWPUz5WceMO8HqMAb/pub?output=csv";
+
+    let questions = [];
+    let currentQuestionIndex = 0;
+    let score = 0;
+
+    function parseCSVLine(text) {
+        const result = [];
+        let cell = '';
+        let inQuotes = false;
+        for (let i = 0; i < text.length; i++) {
+            const char = text[i];
+            if (char === '"') {
+                inQuotes = !inQuotes;
+            } else if (char === ',' && !inQuotes) {
+                result.push(cell.trim());
+                cell = '';
+            } else {
+                cell += char;
+            }
+        }
+        result.push(cell.trim());
+        return result;
+    }
+
+    async function loadQuiz() {
+        const container = document.getElementById('quiz-content');
+        try {
+            const response = await fetch(CSV_URL);
+            if (!response.ok) throw new Error("Impossible de charger le fichier CSV.");
+            const csvText = await response.text();
+
+            const lines = csvText.split(/\r?\n/).filter(line => line.trim() !== '');
+            if (lines.length < 2) {
+                container.innerHTML = '<p class="error">Aucune question trouvée dans le tableau.</p>';
+                return;
+            }
+
+            for (let i = 1; i < lines.length; i++) {
+                const cols = parseCSVLine(lines[i]);
+                if (cols.length >= 3) {
+                    const questionText = cols[0];
+                    const correctAnswerRaw = cols[cols.length - 1];
+                    const options = cols.slice(1, cols.length - 1).filter(opt => opt !== '');
+
+                    questions.push({
+                        question: questionText,
+                        options: options,
+                        answer: correctAnswerRaw
+                    });
+                }
+            }
+
+            if (questions.length === 0) {
+                container.innerHTML = '<p class="error">Format du tableau non reconnu.</p>';
+                return;
+            }
+
+            showQuestion();
+        } catch (err) {
+            container.innerHTML = `<p class="error">Erreur : ${err.message}</p>`;
+        }
+    }
+
+    function showQuestion() {
+        const container = document.getElementById('quiz-content');
+        const q = questions[currentQuestionIndex];
+
+        let optionsHTML = '';
+        q.options.forEach((opt, index) => {
+            optionsHTML += `<button class="option-btn" onclick="selectAnswer(${index})">${opt}</button>`;
+        });
+
+        container.innerHTML = `
+            <div class="progress">Question ${currentQuestionIndex + 1} sur ${questions.length}</div>
+            <div class="question">${q.question}</div>
+            <div class="options">${optionsHTML}</div>
+            <button id="next-btn" class="next-btn" onclick="nextQuestion()">Question suivante</button>
+        `;
+    }
+
+    function isCorrectOption(selectedIndex, selectedText, answerRaw) {
+        const cleanAnswer = answerRaw.trim().toLowerCase();
+        const cleanSelected = selectedText.trim().toLowerCase();
+
+        if (cleanSelected === cleanAnswer) return true;
+
+        const letters = ['a', 'b', 'c', 'd', 'e', 'f'];
+        if (letters[selectedIndex] === cleanAnswer) return true;
+
+        if (String(selectedIndex + 1) === cleanAnswer) return true;
+
+        return false;
+    }
+
+    function selectAnswer(selectedIndex) {
+        const q = questions[currentQuestionIndex];
+        const buttons = document.querySelectorAll('.option-btn');
+        const selectedText = q.options[selectedIndex];
+        const correct = isCorrectOption(selectedIndex, selectedText, q.answer);
+
+        if (correct) {
+            score++;
+        }
+
+        buttons.forEach((btn, idx) => {
+            btn.disabled = true;
+            if (isCorrectOption(idx, q.options[idx], q.answer)) {
+                btn.classList.add('correct');
+            } else if (idx === selectedIndex && !correct) {
+                btn.classList.add('wrong');
+            }
+        });
+
+        const nextBtn = document.getElementById('next-btn');
+        nextBtn.style.display = 'block';
+        if (currentQuestionIndex === questions.length - 1) {
+            nextBtn.textContent = 'Voir mon score';
+        }
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < questions.length) {
+            showQuestion();
+        } else {
+            showResults();
+        }
+    }
+
+    function showResults() {
+        const container = document.getElementById('quiz-content');
+        container.innerHTML = `
+            <div class="result">
+                <h2>Quiz terminé !</h2>
+                <p>Ton score : <strong>${score} / ${questions.length}</strong></p>
+                <button class="restart-btn" style="display:block;" onclick="restartQuiz()">Recommencer</button>
+            </div>
+        `;
+    }
+
+    function restartQuiz() {
+        currentQuestionIndex = 0;
+        score = 0;
+        showQuestion();
+    }
+
+    loadQuiz();
+</script>
+
+</body>
+</html>
