@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -161,7 +162,7 @@
             background: var(--bg-surface);
             border: 2px solid var(--border-light);
             color: var(--text-dark);
-            padding: 12px 20px;
+            padding: 12px 22px;
             border-radius: 12px;
             font-weight: 700;
             font-size: 0.95rem;
@@ -538,6 +539,7 @@
 <script>
     const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRbSSL5xMxBuaVwId8E1RHvFUbZwYv2ds1TLfRVvEZCYwp-0lKPwX15W9_CZsBxWPUz5WceMO8HqMAb/pub?output=csv";
     const QUESTION_TIME = 20; // Secondes par question
+    const MAX_QUESTIONS_PER_SESSION = 20; // Nombre maximal de questions par partie
 
     let allQuestions = [];
     let filteredQuestions = [];
@@ -602,11 +604,9 @@
         nigounInterval = setInterval(() => {
             if (!isMusicPlaying) return;
             const freq = nigounNotes[noteStep % nigounNotes.length];
-            // Mélodie principale
             playNote(freq, 0.28, 'triangle', 0.07);
-            // Accompagnement basse rythmée tous les 2 temps
             if (noteStep % 2 === 0) {
-                playNote(146.83, 0.2, 'sine', 0.09); // Ré grave
+                playNote(146.83, 0.2, 'sine', 0.09);
             }
             noteStep++;
         }, 260);
@@ -641,6 +641,14 @@
             startNigoun();
         }
     });
+
+    // --- NETTOYAGE DES NIVEAUX ---
+    function normalizeLevel(rawLevel) {
+        if (!rawLevel) return 'Général';
+        const cleaned = rawLevel.trim().replace(/\s+/g, ' ');
+        if (!cleaned) return 'Général';
+        return cleaned.charAt(0).toUpperCase() + cleaned.slice(1).toLowerCase();
+    }
 
     // --- LECTURE DU CSV GOOGLE SHEETS ---
     function parseCSVLine(text) {
@@ -678,7 +686,7 @@
                         question: cols[0],
                         options: options,
                         answer: cols[5],
-                        level: cols[6] || 'Général',
+                        level: normalizeLevel(cols[6]),
                         source: cols[7] || '',
                         sourceUrl: cols[8] || ''
                     });
@@ -698,24 +706,37 @@
 
     // --- ÉCRAN D'ACCUEIL ---
     function showWelcomeScreen() {
+        selectedLevel = "ALL";
         const container = document.getElementById('app-container');
-        // Récupérer dynamiquement les niveaux uniques du tableau
-        const levels = [...new Set(allQuestions.map(q => q.level).filter(Boolean))];
 
-        let levelsHTML = `<button class="level-choice active" onclick="selectLevel('ALL', this)">Tous les niveaux (${allQuestions.length})</button>`;
-        levels.forEach(lvl => {
-            const count = allQuestions.filter(q => q.level === lvl).length;
-            levelsHTML += `<button class="level-choice" onclick="selectLevel('${lvl.replace(/'/g, "\\'")}', this)">${lvl} (${count})</button>`;
-        });
+        // Récupérer et trier proprement les niveaux (Niveau 1, Niveau 2, Niveau 3, Niveau 4...)
+        const levels = [...new Set(allQuestions.map(q => q.level).filter(Boolean))]
+            .sort((a, b) => a.localeCompare(b, 'fr', { numeric: true }));
 
         container.innerHTML = `
             <div class="welcome-screen">
                 <h1 class="welcome-title">Testez vos connaissances Habad</h1>
-                <p class="welcome-subtitle">Répondez vite pour accumuler un maximum de points et enchaîner les séries de bonnes réponses !</p>
-                <div class="level-selector">${levelsHTML}</div>
+                <p class="welcome-subtitle">Séries de ${MAX_QUESTIONS_PER_SESSION} questions : répondez vite pour accumuler un maximum de points !</p>
+                <div class="level-selector" id="level-selector"></div>
                 <button class="action-btn" onclick="startQuiz()">🚀 Commencer le Quiz</button>
             </div>
         `;
+
+        const selector = document.getElementById('level-selector');
+
+        const allBtn = document.createElement('button');
+        allBtn.className = 'level-choice active';
+        allBtn.textContent = 'Tous les niveaux';
+        allBtn.onclick = () => selectLevel('ALL', allBtn);
+        selector.appendChild(allBtn);
+
+        levels.forEach(lvl => {
+            const btn = document.createElement('button');
+            btn.className = 'level-choice';
+            btn.textContent = lvl;
+            btn.onclick = () => selectLevel(lvl, btn);
+            selector.appendChild(btn);
+        });
     }
 
     function selectLevel(level, btnElement) {
@@ -734,14 +755,13 @@
     }
 
     function startQuiz() {
-        // Démarrer la musique Nigoun au clic utilisateur
         startNigoun();
 
         const baseList = selectedLevel === "ALL"
             ? allQuestions
             : allQuestions.filter(q => q.level === selectedLevel);
 
-        filteredQuestions = shuffleArray(baseList);
+        filteredQuestions = shuffleArray(baseList).slice(0, MAX_QUESTIONS_PER_SESSION);
         currentIdx = 0;
         totalPoints = 0;
         correctCount = 0;
@@ -868,7 +888,6 @@
             streak++;
             if (streak > maxStreak) maxStreak = streak;
 
-            // Calcul des points façon Kahoot (base 500 + bonus rapidité + bonus série)
             const speedBonus = Math.round((timeLeft / QUESTION_TIME) * 500);
             const streakBonus = (streak - 1) * 100;
             pointsEarned = 500 + speedBonus + streakBonus;
@@ -880,7 +899,6 @@
             playFeedbackSound(false);
         }
 
-        // Mettre à jour le badge de série
         const streakBadge = document.getElementById('streak-badge');
         if (streak > 0) {
             streakBadge.style.display = 'flex';
