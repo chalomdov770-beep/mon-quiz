@@ -171,7 +171,7 @@
 
 <script>
     const CSV_URL = "https://docs.google.com/spreadsheets/d/1uCriDsjn51DAEvWSMW5U3TnPGHuWsoeHy08kMUaZpww/export?format=csv";
-    const QUESTION_TIME = 20, SESSION_SIZE = 30, POINTS_PER_CORRECT = 100;
+    const QUESTION_TIME = 20, POINTS_PER_CORRECT = 100;
     const SUJETS = [
         { name: "Tous les sujets", icon: "🌟", featured: true },
         { name: "Les 7 Rebbeïm & Histoire", icon: "👑" },
@@ -182,7 +182,7 @@
         { name: "Nigounim & Culture Habad", icon: "🎶" }
     ];
 
-    let allQuestions = [], filteredQuestions = [], selectedSujet = "Tous les sujets", selectedLevel = "ALL";
+    let allQuestions = [], filteredQuestions = [], selectedSujet = "Tous les sujets", selectedLevel = "ALL", selectedSessionSize = 30;
     let currentIdx = 0, totalPoints = 0, correctCount = 0, streak = 0, maxStreak = 0;
     let timerInterval = null, timeLeft = QUESTION_TIME, isTimerActive = false, isQuestionAnswered = false, isInGame = false;
     let isMusicPlaying = false;
@@ -204,6 +204,7 @@
 
     function returnToHome() {
         clearInterval(timerInterval); timerInterval = null; isTimerActive = false; isInGame = false;
+        totalPoints = 0; streak = 0; updateHeaderScore();
         closeErrorModal(); showWelcomeScreen();
     }
 
@@ -277,12 +278,13 @@
                     <text x="180" y="55" text-anchor="middle" fill="#0B1024" font-size="11.5" font-weight="900">770</text>
                 </svg>
                 <h1 class="hero-title">DO YOU KNOW CHABAD?</h1>
-                <p class="hero-subtitle">100 points par bonne réponse · Session de ${SESSION_SIZE} questions</p>
+                <p class="hero-subtitle">100 points par bonne réponse · Session de ${selectedSessionSize} questions</p>
             </div>
             <div class="section-heading"><span>1. Choisissez un sujet</span></div>
             <div class="topics-grid" id="topics-grid"></div>
             <div class="section-heading"><span>2. Choisissez un niveau</span></div>
             <div class="level-selector" id="level-selector"></div>
+            <div class="level-selector" id="session-selector"></div>
             <button type="button" class="action-btn" onclick="startQuiz()">🚀 Start Quiz</button>
         `;
 
@@ -307,7 +309,7 @@
         allBtn.textContent = 'Tous les niveaux';
         allBtn.onclick = () => {
             selectedLevel = 'ALL';
-            document.querySelectorAll('.level-choice').forEach(b => b.classList.remove('active'));
+            lvlSel.querySelectorAll('.level-choice').forEach(b => b.classList.remove('active'));
             allBtn.classList.add('active');
         };
         lvlSel.appendChild(allBtn);
@@ -319,10 +321,24 @@
             btn.textContent = lvl;
             btn.onclick = () => {
                 selectedLevel = lvl;
-                document.querySelectorAll('.level-choice').forEach(b => b.classList.remove('active'));
+                lvlSel.querySelectorAll('.level-choice').forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
             };
             lvlSel.appendChild(btn);
+        });
+
+        const sessSel = document.getElementById('session-selector');
+        [10, 20, 30].forEach(size => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'level-choice' + (size === selectedSessionSize ? ' active' : '');
+            btn.textContent = `${size} sessions`;
+            btn.onclick = () => {
+                selectedSessionSize = size;
+                sessSel.querySelectorAll('.level-choice').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+            };
+            sessSel.appendChild(btn);
         });
     }
 
@@ -341,7 +357,7 @@
             (selectedSujet === 'Tous les sujets' || q.sujet === selectedSujet) &&
             (selectedLevel === 'ALL' || q.level === selectedLevel)
         );
-        filteredQuestions = shuffleArray(pool.length ? pool : allQuestions).slice(0, SESSION_SIZE);
+        filteredQuestions = shuffleArray(pool.length ? pool : allQuestions).slice(0, selectedSessionSize);
         currentIdx = 0; totalPoints = 0; correctCount = 0; streak = 0; maxStreak = 0;
         isInGame = true;
         updateHeaderScore();
